@@ -1,0 +1,3 @@
+project_id = "school-bells-v2"
+[functions.school-bells-v2]
+verify_jwt = false
