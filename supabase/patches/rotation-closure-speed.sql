@@ -21,6 +21,9 @@ version=version+1
 where id=1 and data->'weekly_shifts' is null;
 
 
+alter table public.sb2_jobs drop constraint if exists sb2_jobs_source_kind_check;
+alter table public.sb2_jobs add constraint sb2_jobs_source_kind_check check (source_kind in ('bell','homework','announcements','test','holiday'));
+
 drop function if exists public.sb2_reports(text,text,bigint,integer,date,text,integer,integer,integer);
 create or replace function public.sb2_reports(p_status text default null,p_kind text default null,p_destination bigint default null,p_day date default null,p_weekday integer default null,p_bell integer default null,p_search text default null,p_limit integer default 30,p_offset integer default 0)
 returns jsonb language sql stable set search_path='' as $$
