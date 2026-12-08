@@ -1,0 +1,17 @@
+.env
+data/
+node_modules/
+*.sqlite*
+
+.env.next
+.env.previous
+.env.*
+!.env.example
+
+# Never publish operational attachments, backups or keys
+backend/uploads/
+uploads/
+backups/
+*.pem
+*.key
+*.zip

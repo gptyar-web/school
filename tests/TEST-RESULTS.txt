@@ -1,0 +1,180 @@
+
+> school-bells@1.2.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# (node:1970) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: timezone, daylight-saving gaps and exact date validation
+ok 1 - timezone, daylight-saving gaps and exact date validation
+  ---
+  duration_ms: 24.495232
+  type: 'test'
+  ...
+# Subtest: password initialization and encryption roundtrip
+ok 2 - password initialization and encryption roundtrip
+  ---
+  duration_ms: 61.435401
+  type: 'test'
+  ...
+# Subtest: API form contract and rejection of false or ambiguous responses
+ok 3 - API form contract and rejection of false or ambiguous responses
+  ---
+  duration_ms: 23.142884
+  type: 'test'
+  ...
+# Subtest: weekly jobs are unique, daily override supersedes weekly, cancellation remains
+ok 4 - weekly jobs are unique, daily override supersedes weekly, cancellation remains
+  ---
+  duration_ms: 15.924853
+  type: 'test'
+  ...
+# Subtest: dispatch claim, success persisted once, ambiguous delivery not retried
+ok 5 - dispatch claim, success persisted once, ambiguous delivery not retried
+  ---
+  duration_ms: 14.744329
+  type: 'test'
+  ...
+# Subtest: explicit API rejection can retry according to configuration
+ok 6 - explicit API rejection can retry according to configuration
+  ---
+  duration_ms: 7.154098
+  type: 'test'
+  ...
+# Subtest: multipart file API contract (mocked transport)
+ok 7 - multipart file API contract (mocked transport)
+  ---
+  duration_ms: 33.669854
+  type: 'test'
+  ...
+# Subtest: future queue not sent early, due job sends, stale processing becomes uncertain
+ok 8 - future queue not sent early, due job sends, stale processing becomes uncertain
+  ---
+  duration_ms: 13.83737
+  type: 'test'
+  ...
+# Subtest: pending weekly edit preserves identity and updates text and due time
+ok 9 - pending weekly edit preserves identity and updates text and due time
+  ---
+  duration_ms: 7.535711
+  type: 'test'
+  ...
+# Subtest: frontend escape helper and token settings source do not use browser persistence
+ok 10 - frontend escape helper and token settings source do not use browser persistence
+  ---
+  duration_ms: 1.300981
+  type: 'test'
+  ...
+# Subtest: protected routes, login, CSRF, weekly/daily CRUD, homework and queue
+ok 11 - protected routes, login, CSRF, weekly/daily CRUD, homework and queue
+  ---
+  duration_ms: 2174.274489
+  type: 'test'
+  ...
+# Subtest: Pages: relative assets, no forms or private API, restrictive CSP, no Jekyll
+ok 12 - Pages: relative assets, no forms or private API, restrictive CSP, no Jekyll
+  ---
+  duration_ms: 1.24624
+  type: 'test'
+  ...
+# Subtest: Pages: accepts only configured HTTPS server origin, no embedded credentials
+ok 13 - Pages: accepts only configured HTTPS server origin, no embedded credentials
+  ---
+  duration_ms: 0.62248
+  type: 'test'
+  ...
+# Subtest: Pages: portal enables actual login link only when configured (DOM simulation)
+ok 14 - Pages: portal enables actual login link only when configured (DOM simulation)
+  ---
+  duration_ms: 19.828308
+  type: 'test'
+  ...
+# Subtest: Pages: HTTP static deployment under repository subpath resolves all assets
+ok 15 - Pages: HTTP static deployment under repository subpath resolves all assets
+  ---
+  duration_ms: 38.923304
+  type: 'test'
+  ...
+# Subtest: direct IP, spoofed header, and default distrust
+ok 16 - direct IP, spoofed header, and default distrust
+  ---
+  duration_ms: 1.419858
+  type: 'test'
+  ...
+# Subtest: trusted reverse proxy: independent clients and right-to-left traversal
+ok 17 - trusted reverse proxy: independent clients and right-to-left traversal
+  ---
+  duration_ms: 0.420261
+  type: 'test'
+  ...
+# Subtest: IPv4-mapped and IPv6 normalization, CIDR validation
+ok 18 - IPv4-mapped and IPv6 normalization, CIDR validation
+  ---
+  duration_ms: 0.770368
+  type: 'test'
+  ...
+# Subtest: rate limits isolate clients, API and login, expire and bound memory
+ok 19 - rate limits isolate clients, API and login, expire and bound memory
+  ---
+  duration_ms: 0.475192
+  type: 'test'
+  ...
+# Subtest: offline APP_KEY rotation preserves token and existing data
+ok 20 - offline APP_KEY rotation preserves token and existing data
+  ---
+  duration_ms: 198.393417
+  type: 'test'
+  ...
+# (node:2047) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HTTP: proxy separates login rate limits and prevents SQL injection
+ok 21 - HTTP: proxy separates login rate limits and prevents SQL injection
+  ---
+  duration_ms: 333.156451
+  type: 'test'
+  ...
+# Subtest: HTTP: token lifecycle, encrypted SQLite, mock getMe and redaction
+ok 22 - HTTP: token lifecycle, encrypted SQLite, mock getMe and redaction
+  ---
+  duration_ms: 32.622031
+  type: 'test'
+  ...
+# Subtest: HTTP: test text explicit confirmation, duplicate request and real queue result (mock)
+ok 23 - HTTP: test text explicit confirmation, duplicate request and real queue result (mock)
+  ---
+  duration_ms: 1853.286419
+  type: 'test'
+  ...
+# Subtest: HTTP: both file methods explicitly tested; no fallback (mock)
+ok 24 - HTTP: both file methods explicitly tested; no fallback (mock)
+  ---
+  duration_ms: 4003.815182
+  type: 'test'
+  ...
+# Subtest: HTTP: explicit rejection and malformed response do not repeat tests
+ok 25 - HTTP: explicit rejection and malformed response do not repeat tests
+  ---
+  duration_ms: 3998.488312
+  type: 'test'
+  ...
+# Subtest: HTTP: restart persists data and wrong APP_KEY does not erase token
+ok 26 - HTTP: restart persists data and wrong APP_KEY does not erase token
+  ---
+  duration_ms: 316.894676
+  type: 'test'
+  ...
+# Subtest: HTTP: API request rate limiting is independent of other proxy clients
+ok 27 - HTTP: API request rate limiting is independent of other proxy clients
+  ---
+  duration_ms: 294.334613
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11281.227547

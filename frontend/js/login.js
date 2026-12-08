@@ -1,0 +1,2 @@
+import {api} from './api.js';
+const form=document.querySelector('#login-form'),error=document.querySelector('#login-error');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;error.textContent='';try{await api('/login',{method:'POST',data:Object.fromEntries(new FormData(form))});location.href='/';}catch(e){error.textContent=e.message;}finally{button.disabled=false;}});

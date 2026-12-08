@@ -1,0 +1,22 @@
+[Unit]
+Description=School Bells Scheduler and Web Server
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=schoolbells
+Group=schoolbells
+WorkingDirectory=/opt/school-bells
+EnvironmentFile=/opt/school-bells/.env
+ExecStart=/usr/bin/node /opt/school-bells/backend/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=55
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/school-bells/data
+[Install]
+WantedBy=multi-user.target

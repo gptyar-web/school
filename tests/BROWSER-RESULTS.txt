@@ -1,0 +1,9 @@
+Browser smoke test: BLOCKED (not passed); Chromium policy prevented navigation.
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:31871/login.html
+Call log:
+  - navigating to "http://127.0.0.1:31871/login.html", waiting until "domcontentloaded"
+

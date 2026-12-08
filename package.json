@@ -1,0 +1,16 @@
+{
+  "name": "school-bells",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend/server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "find backend frontend/js docs/assets scripts tests -name '*.js' -exec node --check {} \\;",
+    "setup": "node scripts/setup.js",
+    "rotate-key": "node --env-file=.env scripts/rotate-key.js"
+  }
+}

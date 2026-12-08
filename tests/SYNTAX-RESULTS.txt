@@ -1,0 +1,4 @@
+
+> school-bells@1.2.0 check
+> find backend frontend/js docs/assets scripts tests -name '*.js' -exec node --check {} \;
+

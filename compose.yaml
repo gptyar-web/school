@@ -1,0 +1,15 @@
+services:
+  school:
+    build: .
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /app/data
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - school-data:/app/data
+    restart: unless-stopped
+volumes:
+  school-data:
