@@ -15,11 +15,11 @@ try:
         page.on('pageerror', lambda e: errors.append(str(e)))
         # No production accounts, tokens, API calls or credentials are used.
         page.route('https://efibfevyiepkwpnobaro.supabase.co/**', lambda r: r.abort())
+        page.route('https://cdn.jsdelivr.net/**', lambda r: r.abort())
         page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', lambda r: r.fulfill(
             content_type='application/javascript',
             body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}})};"
         ))
-        page.route('https://cdn.jsdelivr.net/**', lambda r: r.abort())
         page.route('https://fonts.googleapis.com/**', lambda r: r.abort())
         base=f'http://127.0.0.1:{server.server_port}/unified.html'
         page.goto(base, wait_until='domcontentloaded')
