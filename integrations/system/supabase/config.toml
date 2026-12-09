@@ -1,0 +1,6 @@
+# These functions validate the exact user JWT with Supabase Auth themselves.
+# This supports modern publishable keys without relying on legacy gateway JWTs.
+[functions.admin-user]
+verify_jwt = false
+[functions.account-security]
+verify_jwt = false
