@@ -57,3 +57,16 @@ export function baleDesired(s,epoch=now()){
 }
 
 export function splitText(v){const a=Array.from(String(v));const out=[];for(let i=0;i<a.length;i+=3800)out.push(a.slice(i,i+3800).join(''));return out.length?out:['—']}
+
+export function homeworkSubjectKey(p){return String(p.subject||'بدون نام درس').normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').trim().replace(/\s+/g,' ').toLowerCase()||'بدون نام درس'}
+export function unfinishedSubjects(s,st,epoch=now()){
+ const groups=new Map();
+ for(const p of s.homework){if(!visibleHomework(s,st,p,epoch))continue;const key=homeworkSubjectKey(p);let g=groups.get(key);if(!g){g={key,id:p.id,name:String(p.subject||'بدون نام درس').trim()||'بدون نام درس',count:0};groups.set(key,g)}g.count++;}
+ return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'fa')||a.id-b.id);
+}
+export function unfinishedSubjectHomework(s,st,anchor,epoch=now()){
+ const ref=s.homework.find(p=>p.id===Number(anchor)&&p.class_id===st?.class_id);
+ if(!ref)return null;
+ const key=homeworkSubjectKey(ref);
+ return {name:String(ref.subject||'بدون نام درس').trim()||'بدون نام درس',items:s.homework.filter(p=>homeworkSubjectKey(p)===key&&visibleHomework(s,st,p,epoch)).sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id)};
+}

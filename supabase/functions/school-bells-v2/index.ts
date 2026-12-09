@@ -97,14 +97,32 @@ async function receiveBale(req,hook){
  if(complete)s.bale_done[st.id+':'+p.id]=m.now();
  try{await commit(r,null,null)}catch{return err('هم‌زمان اطلاعات تغییر کرده است.',503)}
  const token=await secret(s),send=async(text,markup)=>{const chunks=m.splitText(text);for(let i=0;i<chunks.length;i++)await baleCall(token,'sendMessage',{chat_id:chat,text:chunks[i],...(markup&&i===chunks.length-1?{reply_markup:markup}:{})})};
- const showHomework=async(offset=0)=>{const all=s.homework.filter(p=>m.visibleHomework(s,st,p)).sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id);if(!all.length){await send('تکلیف انجام‌نشده‌ای ندارید.',menu);return}offset=Math.min(Math.max(0,offset),Math.floor((all.length-1)/5)*5);for(const p of all.slice(offset,offset+5))await send(m.publicationBody(s,'homework',p),homeworkButton(p.id,(p.file_ids||[]).filter(id=>s.files[id])));const buttons=[];if(offset>0)buttons.push({text:'قبلی',callback_data:'hw:'+Math.max(0,offset-5)});if(offset+5<all.length)buttons.push({text:'بعدی',callback_data:'hw:'+(offset+5)});if(buttons.length)await send('تکالیف '+(offset+1)+' تا '+Math.min(offset+5,all.length)+' از '+all.length,{inline_keyboard:[buttons]})};
- if(cb){const page=cb.data?.match(/^hw:(\d{1,5})$/),file=cb.data?.match(/^file:(\d+):(\d+)$/);if(st&&(page||file)){try{await baleCall(token,'answerCallbackQuery',{callback_query_id:String(cb.id)})}catch{}if(page)await showHomework(Number(page[1]));else{const p=s.homework.find(x=>x.id===Number(file[1])),fid=Number(file[2]),f=s.files[fid];if(p&&f&&m.visibleHomework(s,st,p)&&p.file_ids?.includes(fid))await baleCall(token,'sendDocument',{chat_id:chat,caption:textLimit('📎 '+p.title)},{blob:await db.readFile(f.stored_name),name:f.original_name});else await send('این پیوست در دسترس نیست.')}return json({ok:true})}try{await baleCall(token,'answerCallbackQuery',{callback_query_id:String(cb.id),text:complete||already?'انجام تکلیف ثبت شده است.':'این تکلیف در دسترس نیست.'})}catch{}
+
+ const faNum=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ const showSubjects=async(offset=0)=>{
+  const groups=m.unfinishedSubjects(s,st),size=15;
+  if(!groups.length){await send('🎉 تکلیف انجام‌نشده‌ای ندارید.',menu);return}
+  offset=Math.min(Math.max(0,offset),Math.floor((groups.length-1)/size)*size);
+  const buttons=groups.slice(offset,offset+size).map(g=>[{text:'📘 '+Array.from(g.name).slice(0,80).join('')+' ('+faNum(g.count)+')',callback_data:'hs:'+g.id+':0'}]);
+  const nav=[];if(offset>0)nav.push({text:'قبلی',callback_data:'hsubjects:'+Math.max(0,offset-size)});if(offset+size<groups.length)nav.push({text:'بعدی',callback_data:'hsubjects:'+(offset+size)});if(nav.length)buttons.push(nav);
+  await send('📚 تکالیف انجام‌نشده\nنام درس موردنظر را انتخاب کنید.\n'+faNum(groups.reduce((n,g)=>n+g.count,0))+' تکلیف در '+faNum(groups.length)+' درس',{inline_keyboard:buttons});
+ };
+ const showHomework=async(anchor,offset=0)=>{
+  const group=m.unfinishedSubjectHomework(s,st,anchor);
+  if(!group||!group.items.length){await send('تکلیف انجام‌نشده‌ای برای این درس باقی نمانده است.');await showSubjects();return}
+  const all=group.items,size=5;offset=Math.min(Math.max(0,offset),Math.floor((all.length-1)/size)*size);
+  for(const p of all.slice(offset,offset+size))await send(m.publicationBody(s,'homework',p),homeworkButton(p.id,(p.file_ids||[]).filter(id=>s.files[id])));
+  const buttons=[];if(offset>0)buttons.push({text:'قبلی',callback_data:'hs:'+anchor+':'+Math.max(0,offset-size)});if(offset+size<all.length)buttons.push({text:'بعدی',callback_data:'hs:'+anchor+':'+(offset+size)});
+  await send('📘 '+group.name+'\nتکالیف '+faNum(offset+1)+' تا '+faNum(Math.min(offset+size,all.length))+' از '+faNum(all.length),{inline_keyboard:[...(buttons.length?[buttons]:[]),[{text:'↩ بازگشت به فهرست درس‌ها',callback_data:'hsubjects:0'}]]});
+ };
+
+ if(cb){const legacyPage=cb.data?.match(/^hw:(\d{1,5})$/),subjectPage=cb.data?.match(/^hsubjects:(\d{1,5})$/),page=cb.data?.match(/^hs:(\d{1,15}):(\d{1,5})$/),file=cb.data?.match(/^file:(\d+):(\d+)$/);if(st&&(legacyPage||subjectPage||page||file)){try{await baleCall(token,'answerCallbackQuery',{callback_query_id:String(cb.id)})}catch{}if(legacyPage||subjectPage)await showSubjects(subjectPage?Number(subjectPage[1]):0);else if(page)await showHomework(Number(page[1]),Number(page[2]));else{const p=s.homework.find(x=>x.id===Number(file[1])),fid=Number(file[2]),f=s.files[fid];if(p&&f&&m.visibleHomework(s,st,p)&&p.file_ids?.includes(fid))await baleCall(token,'sendDocument',{chat_id:chat,caption:textLimit('📎 '+p.title)},{blob:await db.readFile(f.stored_name),name:f.original_name});else await send('این پیوست در دسترس نیست.')}return json({ok:true})}try{await baleCall(token,'answerCallbackQuery',{callback_query_id:String(cb.id),text:complete||already?'انجام تکلیف ثبت شده است.':'این تکلیف در دسترس نیست.'})}catch{}
   if(complete||already){try{await baleCall(token,'editMessageReplyMarkup',{chat_id:chat,message_id:cb.message.message_id,reply_markup:{inline_keyboard:[]}})}catch{}await send('✅ انجام تکلیف ثبت شد. این تکلیف دیگر در فهرست انجام‌نشده‌ها نیست.');}return json({ok:true})}
  if(!st){await send('سلام! شناسه شما: '+chat+'\nاین شناسه را برای ثبت‌نام به مدیر مدرسه بدهید. پس از تأیید، منوی دانش‌آموز فعال می‌شود.',{remove_keyboard:true});return json({ok:true})}
  const text=String(u.message?.text||'');
  if(text==='بررسی اطلاعات من'){await send('🏫 '+s.settings.school_name+'\n👤 '+st.first_name+' '+st.last_name+'\nکلاس: '+s.classes.find(c=>c.id===st.class_id)?.name,menu)}
  else if(text==='مشاهده تکالیف انجام نشده'||text==='/homework'){
-  await showHomework();
+  await showSubjects();
  }else if(text==='مشاهده اطلاعیه‌ها'){const jobs=await allJobs(db.eq('destination_id',st.id)+'&status=eq.sent&source_kind=in.(announcements,bell,holiday)&order=sent_at.desc&limit=10');const list=jobs.filter(j=>j.data.provider==='bale');if(!list.length)await send('اطلاعیه‌ای برای شما ثبت نشده است.',menu);else for(const j of list)await send(j.data.body)}
  else await send('به سامانه مدرسه خوش آمدید.',menu);
  return json({ok:true})
