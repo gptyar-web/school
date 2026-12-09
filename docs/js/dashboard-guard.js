@@ -1,1 +1,1 @@
-location.replace('./');
+location.replace('./bells.html');
