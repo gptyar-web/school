@@ -27,7 +27,7 @@ returns boolean language plpgsql security definer set search_path = ''
 as $$
 declare current_session auth.sessions;
 begin
- if current_user is null or p_user is null or p_session is null or not exists(
+ if p_user is null or p_session is null or not exists(
    select 1 from public.profiles p join auth.users u on u.id=p.id
    where p.id=p_user and p.role='manager' and p.active
      and (u.banned_until is null or u.banned_until<=clock_timestamp())
