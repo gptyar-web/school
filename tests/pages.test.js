@@ -8,12 +8,22 @@ import {createServer} from 'node:http';
 import {panelLink} from '../docs/assets/validate.js';
 const root=new URL('../docs/',import.meta.url);
 const html=readFileSync(new URL('index.html',root),'utf8');
-test('Pages: relative assets, no forms or private API, restrictive CSP, no Jekyll',()=>{
- assert.match(html,/<html lang="fa" dir="rtl">/);
- assert.match(html,/form-action 'none'/);assert.match(html,/connect-src 'none'/);
- assert.doesNotMatch(html,/<form\b|<input\b|\/api\//i);
+test('Pages: unified shell, relative assets, exact connection allowlist and no Jekyll',()=>{
+ const endpoint=readFileSync(new URL('js/config.js',root),'utf8').match(/endpoint='([^']+)'/)[1];
+ const url=new URL(endpoint);assert.equal(url.protocol,'https:');assert.match(url.hostname,/^[a-z0-9]+\.supabase\.co$/);
+ for(const page of ['index.html','unified.html']){
+  const source=readFileSync(new URL(page,root),'utf8');
+  assert.match(source,/<html lang="fa" dir="rtl">/);
+  const csp=source.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const directives=Object.fromEntries(csp.split(';').map(x=>x.trim().split(/\s+/)).filter(x=>x[0]).map(([k,...v])=>[k,v]));
+  assert.deepEqual(directives['connect-src'],["'self'",url.origin,'wss://'+url.host]);
+  for(const name of ['form-action','object-src','base-uri'])assert.deepEqual(directives[name],["'none'"]);
+  assert.deepEqual(directives['default-src'],["'self'"]);
+  assert.doesNotMatch(source,/<form\b|<iframe\b|\/api\//i);
+  assert.match(source,/id="unified-nav"/);assert.match(source,/id="unified-stage"/);
+  for(const [,path] of source.matchAll(/(?:src|href)="([^"]+)"/g)){assert.ok(path.startsWith('./'),path);assert.ok(existsSync(new URL(path,root)),path);}
+ }
  assert.ok(existsSync(new URL('.nojekyll',root)));
- for(const [,path] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {assert.ok(path.startsWith('./assets/'));assert.ok(existsSync(new URL(path,root)));}
  assert.match(readFileSync(new URL('assets/config.js',root),'utf8'),/export const panelUrl = '';/);
 });
 test('Pages: accepts only configured HTTPS server origin, no embedded credentials',()=>{
