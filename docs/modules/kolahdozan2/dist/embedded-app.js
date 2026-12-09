@@ -141,11 +141,7 @@ function login(error=''){
           <div data-form-message${error?' class="notice error" role="alert"':' hidden'}>${e(error)}</div>
           <button type="submit" class="btn primary">ورود به سامانه${icon('left')}</button>
         </form>
-        <button type="button" class="login-demo" data-action="demo">
-          <span class="login-demo-icon">${icon('home')}</span>
-          <span><strong>مشاهدهٔ نسخهٔ آزمایشی</strong><small>گشت‌وگذار در سامانه با داده‌های نمونه</small></span>
-          ${icon('left')}
-        </button>
+        
       </section>
       <p class="login-help">برای دریافت اطلاعات ورود، با دفتر مدرسه تماس بگیرید.</p>
     </main>

@@ -15,7 +15,7 @@ function paintNav(){const filter=$('#unified-search').value.trim().toLowerCase()
   const group=node('section','','unified-group'),title=node('h3',cfg.name);group.append(title);
   const buttons=ready?[...root.querySelectorAll(cfg.nav)]:[];
   if(!buttons.length){const btn=node('button',cfg.login,'unified-route'+(current===key?' active':''));btn.type='button';btn.onclick=()=>void open(key);if(!filter||btn.textContent.includes(filter))group.append(btn)}
-  else for(const source of buttons){const text=source.textContent.trim().replace(/\s+/g,' ');if(!text||filter&&!text.toLowerCase().includes(filter))continue;const button=node('button',text,'unified-route'+(current===key&&source.classList.contains('active')?' active':''));button.type='button';const route=source.dataset.route||source.dataset.page||null;button.onclick=async()=>{await open(key);const r=mounted.get(key)?.root;const live=[...r.querySelectorAll(cfg.nav)].find(x=>route?(x.dataset.route||x.dataset.page)===route:x.textContent.trim().replace(/\s+/g,' ')===text);live?.click();paintSoon()};group.append(button)}
+  else for(const source of buttons){const text=source.textContent.trim().replace(/\s+/g,' ');if(!text||filter&&!text.toLowerCase().includes(filter))continue;const button=node('button',text,'unified-route'+(current===key&&source.classList.contains('active')?' active':''));button.type='button';const route=source.dataset.route||source.dataset.page||null;button.onclick=async()=>{await open(key);const r=mounted.get(key)?.root;const live=[...r.querySelectorAll(cfg.nav)].find(x=>route?(x.dataset.route||x.dataset.page)===route:x.textContent.trim().replace(/\s+/g,' ')===text);if(current===key)live?.click();paintSoon()};group.append(button)}
   if(group.children.length>1)nav.append(group);
  }
  $('#unified-logout').hidden=!mounted.get(current)?.root||!sources[current]?.ready(mounted.get(current).root);$('#unified-status').textContent=connected?connected.toLocaleString('fa-IR')+' حساب فعال · '+(sources[current]?.role(mounted.get(current)?.root||document)||'سامانه مدرسه'):'ورود به حساب';
@@ -37,7 +37,7 @@ async function mount(key){
  return instance;
 }
 const pending=new Map();
-async function open(key){if(!sources[key])key='bells';const n=++serial;current=key;sessionStorage.setItem('unified-active',key);$('#unified-sidebar').classList.remove('open');for(const v of mounted.values())v.host.hidden=true;$('#unified-loading').hidden=false;paintNav();if(!pending.has(key))pending.set(key,mount(key));const v=await pending.get(key);if(n!==serial)return;v.host.hidden=false;$('#unified-loading').hidden=true;paintNav();}
+async function open(key){if(!Object.hasOwn(sources,key))key='system';const n=++serial;current=key;sessionStorage.setItem('unified-active',key);$('#unified-sidebar').classList.remove('open');for(const v of mounted.values()){v.host.hidden=true;v.host.inert=true;}$('#unified-loading').hidden=false;paintNav();if(!pending.has(key))pending.set(key,mount(key));const v=await pending.get(key);if(n!==serial)return;v.host.hidden=false;v.host.inert=false;$('#unified-loading').hidden=true;paintNav();}
 $('#unified-logout').onclick=()=>{const r=mounted.get(current)?.root,selector={system:'#logoutBtn',kh2:'.sidebar [data-action="logout"]',bells:'#logout'}[current];if(r&&selector)r.querySelector(selector)?.click()};
 $('#unified-toggle').onclick=()=>$('#unified-sidebar').classList.toggle('open');$('#unified-search').oninput=paintNav;
-paintNav();void open(sessionStorage.getItem('unified-active')||'bells');
+const initial=new URLSearchParams(location.search).get('section');paintNav();void open(Object.hasOwn(sources,initial)?initial:sessionStorage.getItem('unified-active')||'system');

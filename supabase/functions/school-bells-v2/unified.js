@@ -9,7 +9,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ROLES={system:['student','teacher','manager'],kh2:['student','teacher','deputy','admin','gate']};
 const names={student:'دانش‌آموز',teacher:'دبیر',manager:'مدیر',admin:'مدیر',deputy:'معاون',gate:'نماینده'};
 const moduleNames={system:'سامانه آموزشی',kh2:'سامانه اجرایی'};
-const modules={system:SITE+'modules/system/',kh2:SITE+'modules/kolahdozan2/'};
+const modules={system:SITE+'?section=system',kh2:SITE+'?section=kh2'};
 const safeId=x=>{if(typeof x!=='string'||!UUID.test(x))throw Error('شناسه نامعتبر است.');return x};
 const eq=(k,v)=>k+'=eq.'+encodeURIComponent(String(v));
 const rows=async(token,table,q)=>userRequest(token,'/rest/v1/'+table+'?'+q);
@@ -26,7 +26,7 @@ export async function verifyAccount(token,app){
  if(!ROLES[app])throw Error('نوع حساب معتبر نیست.');
  const user=await userRequest(token,'/auth/v1/user');const id=safeId(user?.id);
  let p,overview=null;
- if(app==='system'){if(await rpc(token,'account_ready')!==true)throw Error('ابتدا رمز اولیه و در صورت نیاز احراز دومرحله‌ای حساب را تکمیل کنید.');[p]=await rows(token,'profiles',eq('id',id)+'&select=id,full_name,role,active,must_change_password&limit=1');if(!p?.active||p.must_change_password)throw Error('حساب فعال و آماده نیست.')}
+ if(app==='system'){if(await rpc(token,'account_ready')!==true)throw Error('ابتدا ورود و تغییر رمز اولیه حساب را تکمیل کنید.');[p]=await rows(token,'profiles',eq('id',id)+'&select=id,full_name,role,active,must_change_password&limit=1');if(!p?.active||p.must_change_password)throw Error('حساب فعال و آماده نیست.')}
  else{overview=await rpc(token,'kh2_overview');p=overview?.me;if(p?.role==='gate'&&p.gate_revoked_at)throw Error('دسترسی نمایندگی لغو شده است.')}
  if(p?.id!==id||!ROLES[app].includes(p.role))throw Error('حساب این سامانه معتبر نیست.');
  const expires=Math.min(jwtExpiry(token),m.now()+900);if(expires<=m.now())throw Error('نشست حساب پایان یافته است.');
@@ -95,7 +95,7 @@ export async function handleUnified({s,chat,from,st,cb,text,send,save,key,token}
  const current=localDay(s.settings.timezone);
  const account=app=>grant(s,chat,app,key,true);
  const requireStudent=()=>{if(!student)throw Error('ابتدا در پنل زنگ‌ها به عنوان دانش‌آموز ثبت‌نام کنید.')};
- const showLink=async()=>{const code=await createChallenge(s,chat,from);await save();await send('🔐 کد اتصال یک‌بارمصرف (۱۰ دقیقه):\n'+code+'\nدر حساب خود در یکی از سایت‌ها وارد شوید و گزینه «اتصال بازوی بله» را انتخاب کنید. کد را فقط در سایت وارد کنید؛ رمز عبور را برای بازو نفرستید.\n'+modules.system+'\n'+modules.kh2+'\nپس از اتصال، برای اطلاعات حساس تا ۱۵ دقیقه از نشست همان حساب استفاده می‌شود.',inline([['قطع اتصال آموزشی','u:unlink:system'],['قطع اتصال اجرایی','u:unlink:kh2']]))};
+ const showLink=async()=>{const code=await createChallenge(s,chat,from);await save();await send('🔐 کد اتصال یک‌بارمصرف (۱۰ دقیقه):\n'+code+'\nدر سامانه جامع وارد بخش حساب خود شوید و گزینه «اتصال بازوی بله» را انتخاب کنید. کد را فقط در سایت وارد کنید؛ رمز عبور را برای بازو نفرستید.\n'+modules.system+'\n'+modules.kh2+'\nپس از اتصال، برای اطلاعات حساس تا ۱۵ دقیقه از نشست همان حساب استفاده می‌شود.',inline([['قطع اتصال آموزشی','u:unlink:system'],['قطع اتصال اجرایی','u:unlink:kh2']]))};
  try{
  if(text==='اتصال حساب مدرسه'||text==='/link'){await showLink();return true}
  if(action==='u:unlink:system'||action==='u:unlink:kh2'){const app=action.split(':')[2];if(s.bale_links[chat])delete s.bale_links[chat][app];delete s.bale_pending[chat];delete s.bale_challenges[chat];if(st&&app==='system')delete s.bale_exam_cache[st.id];await save();await send('اتصال '+moduleNames[app]+' لغو شد.',connectedMenu(s,chat,st));return true}

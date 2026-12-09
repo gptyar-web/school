@@ -279,11 +279,14 @@ async function login(e){
     state.session=data.session; await enterApp();
   }catch(error){toast(errText(error),true)}finally{btn.disabled=false;}
 }
-function signOutApp(){return dbSchema==="public"?state.sb.auth.signOut():state.sb.auth.signOut({scope:"local"});}
+function signOutApp(){return state.sb.auth.signOut({scope:"local"});}
 async function logout(){await signOutApp();showLogin();}
 function showLogin(){
   window.SchoolV7?.cleanup?.();
+  const cache=refsStorageKey();if(cache)sessionStorage.removeItem(cache);
   state.profile=null; state.refsLoadedAt=0; state.pageCache.clear();
+  for(const k of ["profiles","grades","classes","subjects","assignments","classStudents","representatives"])state[k]=[];
+  $("#content")?.replaceChildren();$("#mainNav")?.replaceChildren();$("#modal")?.close();
   $("#appView").classList.add("hidden");
   $("#passwordView")?.classList.add("hidden");
   $("#loginView").classList.remove("hidden");
