@@ -3,7 +3,7 @@ import {$,head,btn,icon,esc,table,modal,field,textarea,check,days,fa,formActions
 const faTime=v=>String(v||'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 export async function languageClasses(root,ctx,openNew=false){
  const data=await api('/language-classes');
- root.innerHTML=head('برنامه کلاس زبان','ثبت بازه برگزاری، روزهای حضور و ساعت کلاس',btn(icon('plus',16)+' برنامه جدید','add','primary'))+'<div class="card"><div class="card-head"><div><h2>برنامه‌های ثبت‌شده</h2><p>'+fa(data.length)+' برنامه</p></div></div><div id="language-table"></div></div>';
+ root.innerHTML=head('برنامه کلاس زبان','ثبت بازه برگزاری، روزهای حضور و ساعت کلاس؛ نمایش خودکار در برنامه زنگ‌ها',btn(icon('plus',16)+' برنامه جدید','add','primary'))+'<div class="card"><div class="card-head"><div><h2>برنامه‌های ثبت‌شده</h2><p>'+fa(data.length)+' برنامه</p></div></div><div id="language-table"></div></div>';
  function rows(){const sorted=[...data].sort((a,b)=>a.start_date.localeCompare(b.start_date)||a.start_time.localeCompare(b.start_time));$('#language-table',root).innerHTML=table(['عنوان کلاس','بازه برگزاری','روزهای کلاس','ساعت','وضعیت','عملیات'],sorted.map(c=>[esc(c.title),fmtDay(c.start_date)+'<br><small>تا '+fmtDay(c.end_date)+'</small>',esc(c.weekdays.map(i=>days[i]).join('، ')),faTime(c.start_time)+' تا '+faTime(c.end_time),c.active?'<span class="tag good">فعال</span>':'<span class="tag">غیرفعال</span>','<div class="actions">'+btn('ویرایش','edit','small','data-id="'+c.id+'"')+btn('حذف','remove','small danger','data-id="'+c.id+'"')+'</div>']));}
  rows();
  async function edit(c={title:'کلاس زبان',start_date:ctx.me.today,end_date:ctx.me.today,weekdays:[],start_time:'',end_time:'',active:true,note:''}){
