@@ -5,3 +5,7 @@ This build mounts the existing feature implementations into one document, with a
 The three account systems have separate identifiers. The shell does not infer a link from names, national IDs, or classroom labels, and does not issue privileged sessions. Each account is verified by its original authentication mechanism. A future canonical-account migration requires verified links, explicit role mappings, and regression tests; this shell does not claim SSO or merge records.
 
 The source snapshots under integrations/ remain archival. Old deployed pages are kept as rollback/compatibility paths while testing the unified document at docs/unified.html. No database rows are copied or removed by the shell.
+
+## Staged password-session change
+
+The embedded System view no longer enrolls or asks for TOTP codes. The two dedicated Edge Functions validate the exact native Auth token and require an active manager and live persisted session. Ordinary account readiness checks retain active profile, changed password, verified token/session and account bans. The migration is in supabase/patches/unified-password-session.sql. It must not be run until a staging login/role regression suite is successful. No live security policy has been altered by this commit. Existing MFA factors and the legacy System code are kept for rollback. The unified admin disables school access instead of deleting a shared Auth account.

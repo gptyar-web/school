@@ -1,3 +1,9 @@
 project_id = "school-bells-v2"
 [functions.school-bells-v2]
 verify_jwt = false
+
+[functions.school-unified-admin]
+verify_jwt = false
+
+[functions.school-unified-security]
+verify_jwt = false
