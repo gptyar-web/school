@@ -14,7 +14,7 @@ export function getRec(a,id){const r=a.find(x=>x.id===int(id));if(!r)fail('رک�
 export function destIds(s,a=[]){if(!Array.isArray(a)||a.length>100)fail('فهرست مقصد نامعتبر است.');return [...new Set(a.map(x=>getRec(s.destinations,x).id))]}
 export function opts(v={}){const o={};for(const k of ['disable_notification','pin'])if(flag(v[k]))o[k]=1;for(const k of ['reply_to_message_id','viewCountForDelete'])if(v[k]!=null&&v[k]!=='')o[k]=int(v[k]);return o}
 export const next=s=>++s.seq;
-export function normalize(s){s.settings={...defaults,...s.settings};s.weekly_shifts??={morning:s.weekly||{},afternoon:{}};s.weekly_shifts.morning??={};s.weekly_shifts.afternoon??={};s.closures??=[];s.weekly??={};s.language_classes??=[];s.classes??=[];s.students??=[];s.bale_chats??={};s.bale_done??={};s.bale_updates??=[];s.settings.provider??='eitaa';return s}
+export function normalize(s){s.settings={...defaults,...s.settings};s.weekly_shifts??={morning:s.weekly||{},afternoon:{}};s.weekly_shifts.morning??={};s.weekly_shifts.afternoon??={};s.closures??=[];s.weekly??={};s.language_classes??=[];s.classes??=[];s.students??=[];s.bale_chats??={};s.bale_done??={};s.bale_updates??=[];s.bale_links??={};s.bale_challenges??={};s.bale_pending??={};s.bale_exam_cache??={};s.bale_reminder_prefs??={};s.settings.provider??='eitaa';return s}
 export function rotationShift(s,d){const anchor=validDay(s.settings.rotation_anchor_date)?s.settings.rotation_anchor_date:'2026-12-05',base=plusDay(anchor,-weekday(anchor)),target=plusDay(d,-weekday(d)),weeks=Math.floor((Date.parse(target+'T00:00:00Z')-Date.parse(base+'T00:00:00Z'))/604800000),first=choice(s.settings.rotation_anchor_shift||'morning',['morning','afternoon']);return ((weeks%2)+2)%2===0?first:(first==='morning'?'afternoon':'morning')}
 export function planned(s,d){const shift=rotationShift(s,d);if(s.daily[d])return {source:'daily',shift,holiday:flag(s.daily[d].holiday),note:s.daily[d].note||'',bells:flag(s.daily[d].holiday)?[]:s.daily[d].bells||[]};const h=(s.settings.holidays||[]).includes(weekday(d));return {source:'weekly',shift,holiday:h,note:'',bells:h?[]:(s.weekly_shifts?.[shift]?.[weekday(d)]||s.weekly?.[weekday(d)]||[])}}
 export function effective(s,d){const c=(s.closures||[]).find(x=>x.active&&x.day===d);if(c){const p=planned(s,d);const partial=s.settings.provider==='bale'&&c.audience==='class'&&c.class_id;return {source:'closure',shift:p.shift,holiday:partial?p.holiday:true,note:c.note||c.title||'تعطیلی مدرسه',bells:partial?p.bells.filter(b=>b.class_id!==c.class_id):[],closure:c,planned_subjects:p.bells.filter(b=>b.active&&b.kind==='lesson'&&(!partial||b.class_id===c.class_id)).map(b=>b.title)}}return planned(s,d)}
@@ -53,7 +53,7 @@ export function baleDesired(s,epoch=now()){
  for(let i=-1;i<8;i++){const d=plusDay(today,i);for(const b of effective(s,d).bells.filter(x=>x.active&&x.auto_send&&x.send_time&&x.class_id)){const due=unix(d,b.send_time,z);emit('bell',b,d,b.bell_number,classStudents(s,b.class_id),b.title,render(b.template||s.settings.bell_template,context(s,d,b,{class_name:s.classes.find(c=>c.id===b.class_id)?.name||''})),[],due)}}
  for(const c of s.closures.filter(x=>x.active&&(x.audience==='all'||x.class_id))){const due=unix(c.day,c.send_time,z);const cs=c.audience==='all'?s.classes.filter(x=>x.active):s.classes.filter(x=>x.id===c.class_id&&x.active);for(const cl of cs){const titles=planned(s,c.day).bells.filter(b=>b.active&&b.kind==='lesson'&&(!b.class_id||b.class_id===cl.id)).map(b=>b.title);emit('holiday',c,c.day,null,classStudents(s,cl.id),c.title,'🏫 '+s.settings.school_name+'\n📢 '+c.title+'\n📅 '+persianDay(c.day)+(c.note?'\n'+c.note:'')+'\n📚 '+(titles.join('، ')||'درسی ثبت نشده است.'),[],due)}}
  for(const k of ['homework','announcements'])for(const p of s[k].filter(x=>x.status==='scheduled'&&x.class_id)){const due=publicationDue(s,p);emit(k,p,p.day,p.bell_number,classStudents(s,p.class_id),p.title,publicationBody(s,k,p),p.file_ids,due)}
- return out;
+ return out.concat(reminderJobs(s,epoch));
 }
 
 export function splitText(v){const a=Array.from(String(v));const out=[];for(let i=0;i<a.length;i+=3800)out.push(a.slice(i,i+3800).join(''));return out.length?out:['—']}
@@ -69,4 +69,46 @@ export function unfinishedSubjectHomework(s,st,anchor,epoch=now()){
  if(!ref)return null;
  const key=homeworkSubjectKey(ref);
  return {name:String(ref.subject||'بدون نام درس').trim()||'بدون نام درس',items:s.homework.filter(p=>homeworkSubjectKey(p)===key&&visibleHomework(s,st,p,epoch)).sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id)};
+}
+
+export function studentPlan(s,st,d){
+ if(!st?.active||!s.classes.some(c=>c.id===st.class_id&&c.active))return {holiday:true,bells:[],language:[],shift:null,note:'کلاس فعال نیست.'};
+ const p=planned(s,d),closure=s.closures.find(c=>c.active&&c.day===d&&(c.audience==='all'||c.class_id===st.class_id));
+ const legacy=s.classes.filter(c=>c.active).length===1;
+ return {holiday:!!(p.holiday||closure),note:closure?.title||p.note||'',shift:p.shift,bells:closure||p.holiday?[]:p.bells.filter(b=>b.active&&(b.class_id===st.class_id||(!b.class_id&&legacy))).sort((a,b)=>(a.start_time||'99').localeCompare(b.start_time||'99')||a.bell_number-b.bell_number),language:s.language_classes.filter(c=>c.active&&c.start_date<=d&&c.end_date>=d&&c.weekdays.includes(weekday(d))&&(c.class_id===st.class_id||(!c.class_id&&legacy))).sort((a,b)=>a.start_time.localeCompare(b.start_time))};
+}
+export function studentScheduleText(s,st,d){
+ const p=studentPlan(s,st,d);
+ return '📅 '+persianDay(d)+'\nنوبت: '+(p.shift==='morning'?'صبح':p.shift==='afternoon'?'بعدازظهر':'—')+'\n'+(p.holiday?'مدرسه تعطیل است.'+(p.note?' '+p.note:''):p.bells.length?p.bells.map(b=>(b.bell_number?'زنگ '+b.bell_number+' · ':'')+b.title+(b.start_time?' | '+b.start_time+(b.end_time?' تا '+b.end_time:''):'')).join('\n'):'برنامه مدرسه ثبت نشده است.')+'\n'+(p.language.length?p.language.map(c=>'🌐 '+c.title+' | '+c.start_time+' تا '+c.end_time).join('\n'):'');
+}
+export function upcomingExams(s,st,epoch=now()){
+ if(!st?.active)return [];
+ return (s.bale_exam_cache[st.id]||[]).filter(e=>e.end>epoch).sort((a,b)=>a.start-b.start);
+}
+export function examText(s,e){const date=new Date(e.start*1000),d=localDay(s.settings.timezone,date.getTime()),t=new Intl.DateTimeFormat('fa-IR',{timeZone:s.settings.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);return '📝 '+e.title+(e.subject?' · '+e.subject:'')+'\n'+persianDay(d)+'، '+t+(e.description?'\n'+e.description:'')}
+export function reminderPrefs(s,st){return {homework:true,language:true,exam:true,daily:true,weekly:true,...s.bale_reminder_prefs[st.id]}}
+export function reminderJobs(s,epoch=now()){
+ if(!s.bale_reminder_start||!s.settings.bale_ready)return [];
+ const z=s.settings.timezone,today=localDay(z,epoch*1000),out=[],grace=s.settings.grace_minutes*60;
+ const emit=(st,kind,ref,d,due,title,body,options={})=>{
+  if(due<Math.max(epoch-grace,s.bale_reminder_start,st.registered_at||0)||due>epoch+2*86400)return;
+  const dest={id:st.id,name:st.first_name+' '+st.last_name,chat_id:st.chat_id};
+  const key='bale:reminder:'+kind+':'+ref+':'+st.id+':'+d;
+  const j=makeJob(s,key,'reminder',st.id,d,null,dest,title,Array.from(body).slice(0,3800).join(''),null,options,due);
+  j.data.provider='bale';j.data.student_id=st.id;j.data.reminder_kind=kind;out.push(j);
+ };
+ for(const cl of s.classes.filter(c=>c.active))for(const st of classStudents(s,cl.id)){
+  const pref=reminderPrefs(s,st),all=s.homework.filter(p=>p.class_id===st.class_id&&p.status==='scheduled');
+  const unfinished=s.homework.filter(p=>visibleHomework(s,st,p,epoch));
+  const groups=unfinishedSubjects(s,st,epoch),groupText=groups.map(g=>g.name+': '+g.count).join('، ');
+  const exams=upcomingExams(s,st,epoch);
+  for(const d of [plusDay(today,-1),today,plusDay(today,1)]){
+   if(pref.homework&&unfinished.length)emit(st,'homework','daily',d,unix(d,'18:00',z),'یادآوری تکالیف','📚 یادآوری تکالیف انجام‌نشده\n'+groupText+'\nبرای مشاهده و ثبت انجام، گزینه زیر را بزنید.',{reply_markup:{inline_keyboard:[[{text:'مشاهده تکالیف انجام‌نشده',callback_data:'hsubjects:0'}]]}});
+   if(pref.daily)emit(st,'daily','daily',d,unix(d,'20:00',z),'خلاصه روزانه','🌙 خلاصه فردا\n'+studentScheduleText(s,st,plusDay(d,1))+'\n📚 تکالیف باقی‌مانده: '+unfinished.length+(groupText?' ('+groupText+')':'')+'\n📝 امتحانات نزدیک: '+exams.filter(e=>e.start<unix(plusDay(d,8),'00:00',z)).length);
+   if(pref.weekly&&weekday(d)===5){const first=plusDay(d,-5),weekly=all.filter(p=>p.day>=first&&p.day<=d&&publicationDue(s,p)<=epoch),done=weekly.filter(p=>s.bale_done[st.id+':'+p.id]).length;emit(st,'weekly','weekly',d,unix(d,'19:00',z),'گزارش هفتگی','📊 گزارش هفتگی تکالیف\n'+persianDay(first)+' تا '+persianDay(d)+'\nکل تکالیف منتشرشده: '+weekly.length+'\nانجام‌شده: '+done+'\nباقی‌مانده هفته: '+(weekly.length-done)+'\nکل تکالیف انجام‌نشده: '+unfinished.length)}
+   if(pref.language)for(const c of studentPlan(s,st,d).language)emit(st,'language',c.id,d,unix(d,c.start_time,z)-1800,'یادآوری کلاس زبان','🌐 '+c.title+'\nکلاس تا ۳۰ دقیقه دیگر شروع می‌شود.\n'+persianDay(d)+'\n'+c.start_time+' تا '+c.end_time);
+  }
+  if(pref.exam)for(const e of exams){const day=localDay(z,e.start*1000);for(const [n,secs] of [['24h',86400],['1h',3600]]){const due=e.start-secs;if(e.start>epoch)emit(st,'exam',e.id+':'+n+':'+e.start,day,due,'یادآوری امتحان','⏰ یادآوری امتحان '+(n==='24h'?'(یک روز مانده)':'(یک ساعت مانده)')+'\n'+examText(s,e))}}
+ }
+ return out;
 }
