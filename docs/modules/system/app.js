@@ -554,6 +554,9 @@ function buildNav(){
   menus[state.profile.role].push(...(window.SchoolV7?.menu()||[]));
   $("#mainNav").innerHTML=menus[state.profile.role].map(([r,t])=>`<button class="nav-btn" data-route="${r}">${t}</button>`).join("");
   $("#mainNav").querySelectorAll("button").forEach(b=>b.onclick=()=>navigate(b.dataset.route));
+  const baleLink=document.createElement('button');baleLink.type='button';baleLink.className='nav-btn';baleLink.textContent='اتصال بازوی بله';
+  baleLink.onclick=async()=>{const code=prompt('کد یک‌بارمصرف ۲۴ نویسه‌ای را از گزینه اتصال حساب مدرسه در بازوی بله دریافت و اینجا وارد کنید.');if(!code)return;if(!/^[a-f0-9]{24}$/i.test(code.trim()))return toast('کد نامعتبر است.',true);if(!confirm('حساب شما به گفتگوی بله صاحب این کد متصل می‌شود و دسترسی خصوصی به داده‌های مجاز تا ۱۵ دقیقه فعال خواهد بود. این کد متعلق به گفتگوی شخصی شماست؟'))return;baleLink.disabled=true;try{const {data:{session}}=await state.sb.auth.getSession();if(!session?.access_token)throw Error('ابتدا وارد حساب شوید.');const res=await fetch(cfg.SUPABASE_URL+'/functions/v1/school-bells-v2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/bale/link-account',method:'POST',data:{app:'system',code:code.trim(),access_token:session.access_token,confirm:true}}),cache:'no-store',redirect:'error'});const j=await res.json();if(!res.ok||!j.ok)throw Error(j.error||'اتصال برقرار نشد.');toast('حساب متصل شد. به بازوی بله بازگردید.')}catch(e){toast(e.message||'اتصال برقرار نشد.',true)}finally{baleLink.disabled=false}};$("#mainNav").append(baleLink);
+
 }
 async function refreshRefs(force=false){
   const maxAge=5*60*1000;

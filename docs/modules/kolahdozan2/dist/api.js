@@ -49,6 +49,7 @@ export async function signIn(username,password) {
   setSession(data);
 }
 export function hasSession() {return Boolean(session);}
+export async function connectBale(code){const token=await getToken();const r=await fetch(SUPABASE_URL+'/functions/v1/school-bells-v2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/bale/link-account',method:'POST',data:{app:'kh2',code,access_token:token,confirm:true}}),cache:'no-store',redirect:'error'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'اتصال برقرار نشد.');return j;}
 async function getToken() {
   const previous=session;
   if(!previous) throw new ApiError('KH2_EXPIRED',401);

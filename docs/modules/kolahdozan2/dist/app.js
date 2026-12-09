@@ -608,7 +608,7 @@ function importCard(kind,i,title,sub,example){
 function profile(){
   const person=educator(me().id);
   return headline(pageNames.profile,'اطلاعات حساب کاربری و تغییر رمز عبور')+'<div class="setting-grid"><section class="card setting-card"><div class="setting-title">'+avatar(me(),true)+'<div><h2>'+e(me().full_name)+'</h2><p>'+e(roleLabel())+'</p></div></div>'+table(['مشخصه','مقدار'],'<tr><td>نام کاربری</td><td><span class="ltr">'+e(me().username)+'</span></td></tr>'+(me().class_name?'<tr><td>کلاس</td><td>'+e(me().class_name)+'</td></tr>':''))+'</section><section class="card setting-card"><div class="setting-title">'+tile('key')+'<div><h2>تغییر رمز عبور</h2></div></div><form data-form="password" class="stack"><label class="field">رمز عبور فعلی<input type="password" name="old" dir="ltr" autocomplete="current-password" required maxlength="72"></label><label class="field">رمز عبور جدید<input type="password" name="new_password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="72" required><small>حداقل ۸ نویسه</small></label><label class="field">تکرار رمز عبور جدید<input type="password" name="confirm" dir="ltr" autocomplete="new-password" required maxlength="72"></label><div data-form-message hidden></div><div class="form-actions">'+submit('ذخیرهٔ رمز عبور','key')+'</div></form></section></div>'+
-    (person?card('مشخصات شغلی و فردی','',staffInformation(person)):'');
+    (person?card('مشخصات شغلی و فردی','',staffInformation(person)):'')+(state.mode==='live'?'<section class="card setting-card"><h2>اتصال بازوی بله</h2><p>کد یک‌بارمصرف را از گفتگوی خصوصی بازو دریافت کنید.</p><button class="btn primary" type="button" data-bale-link>اتصال حساب به بازو</button></section>':'');
 }
 function updateList(){
   const result=document.querySelector('#list-results');
@@ -1537,3 +1537,5 @@ function pollInbox(){
 document.addEventListener('visibilitychange',pollInbox);
 setInterval(pollInbox,45000);
 void start();
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bale-link]');if(!b||state.mode!=='live')return;const code=prompt('کد یک‌بارمصرف ۲۴ نویسه‌ای را از بازوی بله دریافت و وارد کنید.');if(!code)return;if(!/^[a-f0-9]{24}$/i.test(code.trim()))return notify('کد نامعتبر است.','error');if(!confirm('حساب شما به گفتگوی شخصی بله صاحب این کد متصل می‌شود و دسترسی خصوصی تا ۱۵ دقیقه فعال خواهد بود. ادامه می‌دهید؟'))return;b.disabled=true;try{await live.connectBale(code.trim());notify('حساب متصل شد؛ به بازوی بله بازگردید.')}catch(e){notify(e.message||'اتصال برقرار نشد.','error')}finally{b.disabled=false}});
