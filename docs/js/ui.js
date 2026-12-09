@@ -7,7 +7,7 @@ export const days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','�
 export const fmtDay=d=>d?new Intl.DateTimeFormat('fa-IR',{dateStyle:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')):'—';
 export const fmt=(n,z)=>n?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:z}).format(n*1000):'—';
 export const stateLabels={pending:'در انتظار',processing:'در حال ارسال',sent:'ارسال موفق',failed:'ناموفق',cancelled:'لغوشده',draft:'پیش‌نویس',scheduled:'زمان‌بندی‌شده'};
-export const kindLabels={bell:'اطلاعیه خودکار زنگ',announcements:'اطلاعیه',homework:'تکلیف',test:'آزمایش ایتایار',holiday:'یادآوری تعطیلی'};
+export const kindLabels={bell:'اطلاعیه خودکار زنگ',announcements:'اطلاعیه',homework:'تکلیف',test:'آزمایش ایتایار',holiday:'یادآوری تعطیلی',reminder:'یادآوری و خلاصه خودکار'};
 export const tag=(s,unknown=false)=>`<span class="tag ${s==='sent'?'good':s==='failed'?'bad':s==='pending'||s==='processing'?'wait':s==='scheduled'?'blue':''}">${esc(unknown?'نتیجه نامشخص':stateLabels[s]||s)}</span>`;
 export const btn=(text,action,cls='',extra='')=>`<button type="button" class="btn ${cls}" data-action="${esc(action)}" ${extra}>${text}</button>`;
 export const head=(title,desc,action='')=>`<div class="page-head"><div><div class="eyebrow">مدیریت مدرسه</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="actions">${action}</div></div>`;
