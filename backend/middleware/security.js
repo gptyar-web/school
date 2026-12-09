@@ -4,7 +4,7 @@ import {get,run,now,tx} from '../database/db.js';
 const key=()=>{const v=process.env.APP_KEY||'';if(!/^[a-f0-9]{64}$/i.test(v))throw Error('APP_KEY باید ۶۴ رقم هگزادسیمال باشد.');return Buffer.from(v,'hex');};
 export const hash=s=>createHash('sha256').update(s).digest('hex');
 export function passwordHash(p){const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(p,salt,64).toString('hex');}
-export function verify(p,h){if(typeof p!=='string'||p.length>256)return false;const [salt,digest]=h.split(':');return timingSafeEqual(scryptSync(p,salt,64),Buffer.from(digest,'hex'));}
+export function verify(p,h){if(typeof p!=='string'||p.length>256||typeof h!=='string'||! /^[a-f0-9]{32}:[a-f0-9]{128}$/i.test(h))return false;const [salt,digest]=h.split(':');return timingSafeEqual(scryptSync(p,salt,64),Buffer.from(digest,'hex'));}
 export function initAuth(){key();if(!get('SELECT id FROM users LIMIT 1')){const u=process.env.ADMIN_USERNAME||'admin',p=process.env.ADMIN_PASSWORD||'';if(p.length<12||p.length>256||!/^[-\w.]{3,64}$/.test(u))throw Error('نام کاربری معتبر و رمز اولیه ۱۲ تا ۲۵۶ کاراکتر در .env تعیین کنید.');run('INSERT INTO users(username,password_hash) VALUES(?,?)',u,passwordHash(p));}}
 export function encrypt(v){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key(),iv);return [iv,c.update(v,'utf8'),c.final(),c.getAuthTag()].map(b=>b.toString('hex')).join(':');}
 export function decrypt(v){const [iv,a,b,tag]=v.split(':').map(x=>Buffer.from(x,'hex'));const c=createDecipheriv('aes-256-gcm',key(),iv);c.setAuthTag(tag);return Buffer.concat([c.update(Buffer.concat([a,b])),c.final()]).toString('utf8');}
